@@ -14,9 +14,10 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 5173,
     proxy: {
-      // Proxies wss://<laptop-ip>:5173/ws -> ws://localhost:8080 (or ESP32 IP)
+      // Proxies wss://<laptop-ip>:5173/ws -> ws://localhost:80 (or ESP32 IP)
       '/ws': {
-        target: 'ws://localhost:8080',
+        // target: 'ws://localhost:8080',
+        target: 'ws://192.168.4.1:80',
         ws: true,
         changeOrigin: true,
       },
