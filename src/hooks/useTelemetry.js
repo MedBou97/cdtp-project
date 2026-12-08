@@ -1,6 +1,7 @@
 // src/hooks/useTelemetry.js
 import { useState, useEffect, useRef } from 'react';
 import { WS_URL, TELEMETRY_WATCHDOG_TIMEOUT_MS } from '../config';
+import { decodeTelemetry } from '../utils/telemetryDecoder';
 
 export function useTelemetry() {
   const [telemetry, setTelemetry] = useState({
@@ -18,6 +19,7 @@ export function useTelemetry() {
     function connect() {
       try {
         const ws = new WebSocket(WS_URL);
+        ws.binaryType = 'arraybuffer';
         socketRef.current = ws;
 
         ws.onopen = () => {
@@ -27,7 +29,8 @@ export function useTelemetry() {
 
         ws.onmessage = (event) => {
           try {
-            const data = JSON.parse(event.data);
+            const data = decodeTelemetry(event.data);
+            if (!data) return;
             setTelemetry({
               tilt: typeof data.tilt === 'number' ? data.tilt : 0,
               battery: typeof data.battery === 'number' ? data.battery : 0,
@@ -36,7 +39,7 @@ export function useTelemetry() {
             lastPacketTimestamp.current = Date.now();
             setIsConnected(true);
           } catch (err) {
-            console.error('Failed to parse incoming telemetry JSON:', err);
+            console.error('Failed to parse incoming telemetry binary data:', err);
           }
         };
 
